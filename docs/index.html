@@ -1,0 +1,780 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>Textr — Project Hub</title>
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2rem; }
+      * { box-sizing: border-box; }
+      :root {
+        --bg: #f4f4f6;
+        --surface: #ffffff;
+        --surface-2: #ececf1;
+        --border: #d9d9e0;
+        --text: #1b1b21;
+        --muted: #5b5b66;
+        --accent: #b85c00;
+        --accent-strong: #9a4d00;
+        --accent-ink: #ffffff;
+        --code-bg: #15151c;
+        --code-text: #d6d6de;
+        --t-variable: #2e7d32;
+        --t-template: #1d4ed8;
+        --t-command: #be185d;
+        --ok: #2e7d32;
+        color-scheme: light;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0b0b0e;
+          --surface: #15151c;
+          --surface-2: #1e1e28;
+          --border: #2e2e38;
+          --text: #d6d6de;
+          --muted: #9a9aa5;
+          --accent: #ff9a3c;
+          --accent-strong: #ffab5e;
+          --accent-ink: #11111b;
+          --code-bg: #0e0e13;
+          --code-text: #d6d6de;
+          --t-variable: #a6e3a1;
+          --t-template: #89b4fa;
+          --t-command: #f38ba8;
+          --ok: #a6e3a1;
+          color-scheme: dark;
+        }
+      }
+      html { scroll-behavior: smooth; }
+      @media (prefers-reduced-motion: reduce) {
+        html { scroll-behavior: auto; }
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font-family: "Segoe UI", Ubuntu, "Noto Sans", system-ui, -apple-system, sans-serif;
+        font-size: 16px;
+        line-height: 1.6;
+      }
+      ::selection { background: var(--accent); color: var(--accent-ink); }
+      .wrap { max-width: 1060px; margin: 0 auto; padding: 0 20px; }
+      a { color: var(--accent); }
+      a:hover { color: var(--accent-strong); }
+      code, .mono {
+        font-family: "Cascadia Code", "Ubuntu Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-size: 0.92em;
+      }
+      kbd {
+        font-family: "Cascadia Code", "Ubuntu Mono", ui-monospace, Menlo, Consolas, monospace;
+        font-size: 0.82em;
+        background: var(--surface-2);
+        border: 1px solid var(--border);
+        border-bottom-width: 2px;
+        border-radius: 5px;
+        padding: 1px 6px;
+        white-space: nowrap;
+      }
+
+      /* ---------- Hero ---------- */
+      .hero { padding: 56px 0 8px; }
+      .hero h1 {
+        font-size: clamp(2.6rem, 7vw, 4.2rem);
+        line-height: 1.02;
+        margin: 0 0 6px;
+        letter-spacing: -0.02em;
+        font-weight: 800;
+      }
+      .hero h1 .cursor { color: var(--accent); }
+      .tagline {
+        font-size: clamp(1.15rem, 2.6vw, 1.45rem);
+        line-height: 1.45;
+        max-width: 40ch;
+        margin: 10px 0 0;
+        font-weight: 600;
+      }
+      .lede { color: var(--muted); max-width: 62ch; margin: 14px 0 0; font-size: 1.02rem; }
+      .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 22px 0 0; padding: 0; list-style: none; }
+      .chips li {
+        border: 1px solid var(--border);
+        background: var(--surface);
+        border-radius: 999px;
+        padding: 5px 13px;
+        font-size: 0.85rem;
+        color: var(--muted);
+      }
+      .chips li b { color: var(--text); font-weight: 600; }
+      .cta-row { display: flex; flex-wrap: wrap; gap: 12px; margin: 26px 0 0; }
+      .btn {
+        display: inline-flex; align-items: center; gap: 8px;
+        min-height: 44px; padding: 10px 20px;
+        border-radius: 9px; border: 1px solid var(--border);
+        background: var(--surface); color: var(--text);
+        font-weight: 600; font-size: 0.98rem; text-decoration: none;
+        cursor: pointer;
+      }
+      .btn:hover { border-color: var(--accent); color: var(--text); }
+      .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+      .btn.primary:hover { background: var(--accent-strong); border-color: var(--accent-strong); color: var(--accent-ink); }
+      .btn .price { font-weight: 800; }
+
+      /* ---------- In-page nav ---------- */
+      nav.toc {
+        position: sticky; top: 0; z-index: 20;
+        background: var(--bg);
+        border-bottom: 1px solid var(--border);
+        margin-top: 34px;
+      }
+      nav.toc .wrap { display: flex; gap: 4px; flex-wrap: wrap; padding-top: 6px; padding-bottom: 6px; }
+      nav.toc a {
+        color: var(--muted); text-decoration: none; font-size: 0.92rem; font-weight: 600;
+        padding: 8px 12px; border-radius: 7px; min-height: 36px; display: inline-flex; align-items: center;
+      }
+      nav.toc a:hover { color: var(--text); background: var(--surface-2); }
+
+      section { padding: 44px 0 6px; }
+      h2 { font-size: 1.65rem; margin: 0 0 8px; letter-spacing: -0.01em; }
+      h2 + .sub { color: var(--muted); margin: 0 0 22px; max-width: 66ch; }
+      h3 { font-size: 1.08rem; margin: 0 0 6px; }
+
+      /* ---------- Demo ---------- */
+      .demo-shell {
+        background: var(--code-bg);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        overflow: hidden;
+      }
+      .demo-bar {
+        display: flex; align-items: center; gap: 8px;
+        padding: 10px 14px;
+        border-bottom: 1px solid #2e2e38;
+        color: #9a9aa5; font-size: 0.83rem;
+      }
+      .dot { width: 11px; height: 11px; border-radius: 50%; background: #2e2e38; flex: none; }
+      .dot.r { background: #f38ba8; } .dot.y { background: #f9e2af; } .dot.g { background: #a6e3a1; }
+      .demo-bar .app { margin-left: 6px; }
+      .demo-body {
+        padding: 20px 20px 24px;
+        min-height: 218px;
+        color: var(--code-text);
+        font-size: 1rem;
+        white-space: pre-wrap;
+        word-break: break-word;
+      }
+      .demo-body .ph { color: #ff9a3c; }
+      .caret {
+        display: inline-block; width: 9px; height: 1.12em;
+        background: #ff9a3c; vertical-align: text-bottom;
+        animation: blink 1.05s steps(1) infinite;
+      }
+      @keyframes blink { 50% { opacity: 0; } }
+      @media (prefers-reduced-motion: reduce) { .caret { animation: none; } }
+      .trigger-row { display: flex; flex-wrap: wrap; gap: 9px; margin: 16px 0 10px; }
+      .trigger-btn {
+        font-family: "Cascadia Code", "Ubuntu Mono", ui-monospace, Menlo, Consolas, monospace;
+        font-size: 0.95rem; min-height: 40px; padding: 8px 16px;
+        border-radius: 8px; border: 1px solid var(--border);
+        background: var(--surface); color: var(--text); cursor: pointer;
+      }
+      .trigger-btn:hover { border-color: var(--accent); }
+      .trigger-btn.active { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 700; }
+      .demo-note { color: var(--muted); font-size: 0.9rem; margin: 4px 0 0; min-height: 1.5em; }
+      .demo-note b { color: var(--text); }
+
+      /* ---------- Steps ---------- */
+      .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(225px, 1fr)); gap: 14px; margin: 6px 0 8px; }
+      .step {
+        background: var(--surface); border: 1px solid var(--border);
+        border-radius: 11px; padding: 18px;
+      }
+      .step .num {
+        display: inline-flex; align-items: center; justify-content: center;
+        width: 30px; height: 30px; border-radius: 50%;
+        background: var(--accent); color: var(--accent-ink);
+        font-weight: 800; font-size: 0.95rem; margin-bottom: 10px;
+      }
+      .step p { margin: 0; color: var(--muted); font-size: 0.94rem; }
+      .step p b, .step p code { color: var(--text); }
+
+      /* ---------- Tables / definition rows ---------- */
+      .rows { border: 1px solid var(--border); border-radius: 11px; overflow: hidden; background: var(--surface); }
+      .row {
+        display: grid; grid-template-columns: 190px 1fr; gap: 6px 18px;
+        padding: 13px 18px;
+      }
+      .row + .row { border-top: 1px solid var(--border); }
+      .row .k { font-weight: 700; }
+      .row .v { color: var(--muted); }
+      .row .v b, .row .v code { color: var(--text); }
+      @media (max-width: 620px) {
+        .row { grid-template-columns: 1fr; gap: 2px; }
+      }
+      .badge {
+        display: inline-block; font-size: 0.74rem; font-weight: 700; letter-spacing: 0.04em;
+        text-transform: uppercase; border-radius: 5px; padding: 2px 8px; vertical-align: 2px;
+      }
+      .badge.variable { color: var(--t-variable); border: 1px solid var(--t-variable); }
+      .badge.template { color: var(--t-template); border: 1px solid var(--t-template); }
+      .badge.command { color: var(--t-command); border: 1px solid var(--t-command); }
+
+      /* ---------- Code block ---------- */
+      .codeblock {
+        background: var(--code-bg); color: var(--code-text);
+        border: 1px solid var(--border); border-radius: 11px;
+        padding: 16px 18px; overflow-x: auto;
+        font-family: "Cascadia Code", "Ubuntu Mono", ui-monospace, Menlo, Consolas, monospace;
+        font-size: 0.88rem; line-height: 1.55; white-space: pre;
+      }
+      .codeblock .key { color: #89b4fa; }
+      .codeblock .str { color: #a6e3a1; }
+      .codeblock .ph { color: #ff9a3c; }
+      .code-head {
+        display: flex; justify-content: space-between; align-items: center; gap: 12px;
+        margin: 18px 0 8px;
+      }
+      .code-head h3 { margin: 0; }
+      .copy-btn {
+        min-height: 36px; padding: 6px 14px; border-radius: 7px;
+        border: 1px solid var(--border); background: var(--surface);
+        color: var(--text); font-weight: 600; font-size: 0.88rem; cursor: pointer;
+      }
+      .copy-btn:hover { border-color: var(--accent); }
+
+      /* ---------- Placeholder lab ---------- */
+      .lab {
+        background: var(--surface); border: 1px solid var(--border);
+        border-radius: 11px; padding: 18px;
+      }
+      .lab-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 14px; }
+      .lab label { display: block; font-size: 0.85rem; font-weight: 600; color: var(--muted); margin-bottom: 5px; }
+      .lab input {
+        width: 100%; min-height: 40px; padding: 8px 11px;
+        border: 1px solid var(--border); border-radius: 8px;
+        background: var(--bg); color: var(--text); font-size: 0.98rem;
+      }
+      .lab input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+      .lab-out {
+        background: var(--code-bg); color: var(--code-text);
+        border-radius: 9px; padding: 14px 16px; white-space: pre-wrap; word-break: break-word;
+        font-size: 0.97rem; min-height: 74px;
+      }
+      .lab-out .ph { color: #ff9a3c; }
+
+      /* ---------- Feature groups ---------- */
+      .feat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; }
+      .feat {
+        background: var(--surface); border: 1px solid var(--border);
+        border-radius: 11px; padding: 20px;
+      }
+      .feat h3 { color: var(--accent); font-size: 0.86rem; text-transform: uppercase; letter-spacing: 0.07em; margin-bottom: 12px; }
+      @media (prefers-color-scheme: light) { .feat h3 { color: var(--accent-strong); } }
+      .feat ul { margin: 0; padding: 0; list-style: none; }
+      .feat li { padding: 7px 0; color: var(--muted); font-size: 0.95rem; }
+      .feat li + li { border-top: 1px solid var(--border); }
+      .feat li b { color: var(--text); display: block; font-size: 0.98rem; }
+      .theme-dots { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 4px; }
+      .theme-dots span {
+        font-size: 0.8rem; border: 1px solid var(--border); border-radius: 999px;
+        padding: 3px 10px; color: var(--text); background: var(--surface-2);
+      }
+
+      /* ---------- Packs ---------- */
+      .pack-tags { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 6px; padding: 0; list-style: none; }
+      .pack-tags li {
+        background: var(--surface); border: 1px solid var(--border); border-radius: 8px;
+        padding: 7px 13px; font-size: 0.9rem;
+      }
+      .pack-tags li b { color: var(--accent); font-weight: 700; }
+      @media (prefers-color-scheme: light) { .pack-tags li b { color: var(--accent-strong); } }
+      .stat-row { display: flex; flex-wrap: wrap; gap: 26px; margin: 18px 0 4px; }
+      .stat .n { font-size: 1.9rem; font-weight: 800; line-height: 1.1; }
+      .stat .l { color: var(--muted); font-size: 0.88rem; }
+
+      /* ---------- Get it ---------- */
+      .routes { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 14px; }
+      .route {
+        background: var(--surface); border: 1px solid var(--border);
+        border-radius: 11px; padding: 20px; display: flex; flex-direction: column;
+      }
+      .route.featured { border-color: var(--accent); }
+      .route .price { font-size: 2rem; font-weight: 800; line-height: 1.1; margin: 2px 0 2px; }
+      .route .per { color: var(--muted); font-size: 0.9rem; margin-bottom: 10px; }
+      .route p { color: var(--muted); font-size: 0.94rem; margin: 0 0 14px; }
+      .route ul { margin: 0 0 16px; padding-left: 18px; color: var(--muted); font-size: 0.94rem; }
+      .route .btn { margin-top: auto; justify-content: center; }
+      .notes { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 14px; margin-top: 14px; }
+      .note { background: var(--surface); border: 1px solid var(--border); border-radius: 11px; padding: 18px; }
+      .note p { color: var(--muted); font-size: 0.93rem; margin: 0; }
+      .note p b, .note p code { color: var(--text); }
+
+      footer {
+        margin-top: 56px; border-top: 1px solid var(--border);
+        padding: 24px 0 40px; color: var(--muted); font-size: 0.92rem;
+      }
+      footer .wrap { display: flex; flex-wrap: wrap; gap: 8px 26px; justify-content: space-between; }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="hero">
+        <h1>Textr<span class="cursor">_</span></h1>
+        <p class="tagline">Type a few characters. Get the whole paragraph.</p>
+        <p class="lede">
+          Textr is a text-expansion app for Linux, Windows, and macOS. Type a short trigger
+          in any application and Textr replaces it with full text, a code template, or an
+          action — signatures, form letters, boilerplate, dates, whole outreach emails.
+          Everything runs locally on your machine; your snippets never leave it.
+        </p>
+        <ul class="chips">
+          <li><b>v0.3.0</b> · released Nov 4, 2026</li>
+          <li><b>Linux · Windows · macOS</b></li>
+          <li>Open source · <b>MIT</b></li>
+          <li>By <b>Alvaro de Landaluce</b></li>
+        </ul>
+        <div class="cta-row">
+          <a class="btn primary" href="https://alvaroluce.gumroad.com/l/textr">Get the ready-to-run bundle · <span class="price">$15</span></a>
+          <a class="btn" href="https://github.com/Landaluce/Textr/releases">Free binaries on GitHub</a>
+          <a class="btn" href="https://github.com/Landaluce/Textr">Source code</a>
+        </div>
+      </header>
+    </div>
+
+    <nav class="toc" aria-label="On this page">
+      <div class="wrap">
+        <a href="#demo">See it expand</a>
+        <a href="#how">How to use it</a>
+        <a href="#types">Snippet types</a>
+        <a href="#placeholders">Placeholders</a>
+        <a href="#shortcuts">Shortcuts</a>
+        <a href="#features">Features</a>
+        <a href="#packs">Snippet packs</a>
+        <a href="#get">Get Textr</a>
+      </div>
+    </nav>
+
+    <main class="wrap">
+
+      <!-- ================= DEMO ================= -->
+      <section id="demo">
+        <h2>See it expand</h2>
+        <p class="sub">Pick a trigger and watch what Textr does with it. This is a simulation of the real thing — in the app, this happens in whatever window you're already typing in.</p>
+        <div class="demo-shell">
+          <div class="demo-bar" aria-hidden="true">
+            <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
+            <span class="app">Mail — New message</span>
+          </div>
+          <div class="demo-body" id="demoBody" aria-live="polite"></div>
+        </div>
+        <div class="trigger-row" role="group" aria-label="Choose a trigger to simulate">
+          <button class="trigger-btn" data-demo="sig" type="button">sig</button>
+          <button class="trigger-btn" data-demo="date" type="button">:dt</button>
+          <button class="trigger-btn" data-demo="job" type="button">;job-apply</button>
+          <button class="trigger-btn" data-demo="func" type="button">pyfunc</button>
+          <button class="trigger-btn" data-demo="pause" type="button">:pause</button>
+        </div>
+        <p class="demo-note" id="demoNote"></p>
+      </section>
+
+      <!-- ================= HOW TO USE ================= -->
+      <section id="how">
+        <h2>How to use it</h2>
+        <p class="sub">Four steps cover almost everything. Textr starts both the manager window and a background keyboard daemon — close or hide the window and your triggers keep working.</p>
+        <div class="steps">
+          <div class="step">
+            <span class="num">1</span>
+            <h3>Install &amp; launch</h3>
+            <p>Download the binary for your OS and run it — no Python, no installer. On Linux, first launch also adds a <b>Textr</b> entry to your applications menu. Platform notes are under <a href="#get">Get Textr</a>.</p>
+          </div>
+          <div class="step">
+            <span class="num">2</span>
+            <h3>Add a snippet</h3>
+            <p>Press <kbd>Ctrl</kbd>+<kbd>N</kbd> in the manager, give it a <b>trigger</b> (like <code>sig</code> or <code>;addr</code>), pick a type, and write the expansion. Add a category and tags to keep things findable.</p>
+          </div>
+          <div class="step">
+            <span class="num">3</span>
+            <h3>Type the trigger anywhere</h3>
+            <p>Switch to any app — email, chat, editor, browser — and type the trigger followed by a space or punctuation. Textr swaps it for the full expansion instantly.</p>
+          </div>
+          <div class="step">
+            <span class="num">4</span>
+            <h3>Manage as you grow</h3>
+            <p>Search, group by category / type / tag, and sort by recent or most used. Press <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Space</kbd> for the quick-insert picker when you can't remember a trigger.</p>
+          </div>
+        </div>
+        <div class="rows">
+          <div class="row"><div class="k">Trigger matching</div><div class="v">Triggers fire only at a <b>word boundary</b> — after whitespace or punctuation, never mid-word — so ordinary typing never sets one off by accident.</div></div>
+          <div class="row"><div class="k">Overlapping triggers</div><div class="v">If one trigger is the start of another (<code>:d</code> vs <code>:dt</code>), Textr waits for your next keystroke to see which you meant. <b>The longer trigger wins.</b></div></div>
+          <div class="row"><div class="k">Two ways in</div><div class="v">Expansions insert by <b>clipboard paste</b> (fast, the default) or <b>Human Typing</b>, which types character by character for apps that dislike pasting.</div></div>
+          <div class="row"><div class="k">Pause it</div><div class="v">Hit <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd> anywhere to pause expansion — handy for passwords or dictation — and again to resume. The <code>:pause</code> command snippet does the same.</div></div>
+          <div class="row"><div class="k">Forgot a trigger?</div><div class="v">The <b>quick-insert picker</b> (<kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Space</kbd>) fuzzy-searches your snippets and inserts the one you pick into the window you were just using.</div></div>
+          <div class="row"><div class="k">Your data</div><div class="v">Snippets live in a plain <code>snippets.json</code> you own — <code>~/.config/textr/</code> on Linux, <code>%APPDATA%/Textr/</code> on Windows, <code>~/Library/Application Support/Textr/</code> on macOS. Every save keeps an automatic backup (last 10), and deleted snippets go to a restorable Trash.</div></div>
+        </div>
+      </section>
+
+      <!-- ================= TYPES ================= -->
+      <section id="types">
+        <h2>Three snippet types</h2>
+        <p class="sub">Every snippet is one of three types. The manager color-codes them, and right-clicking any snippet gives you Edit, Duplicate, Enable/Disable, and Delete.</p>
+        <div class="rows">
+          <div class="row"><div class="k"><span class="badge variable">Variable</span></div><div class="v">Expands to <b>static text</b> — a signature, an address, a form letter. Example: trigger <code>sig</code> → <code>Best, {name} ({email})</code>, with the placeholders filled from your profile.</div></div>
+          <div class="row"><div class="k"><span class="badge template">Template</span></div><div class="v">Expands to <b>code for the language you've selected</b> — the same trigger can hold a Python, JavaScript, and Rust version, and Textr inserts the one matching the Programming language selector.</div></div>
+          <div class="row"><div class="k"><span class="badge command">Command</span></div><div class="v">Performs an <b>action instead of inserting text</b>: pause/resume expansion, insert the current date or time, switch template language, reload snippets from disk, show or hide the manager, restart or quit.</div></div>
+        </div>
+
+        <div class="code-head">
+          <h3>What a snippet looks like</h3>
+          <button class="copy-btn" id="copySnippet" type="button">Copy JSON</button>
+        </div>
+        <div class="codeblock" id="snippetJson"><span class="key">"trigger"</span>: <span class="str">"sig"</span>,
+<span class="key">"type"</span>: <span class="str">"variable"</span>,
+<span class="key">"category"</span>: <span class="str">"personal"</span>,
+<span class="key">"tags"</span>: [<span class="str">"personal"</span>, <span class="str">"work"</span>],
+<span class="key">"value"</span>: <span class="str">"Best, <span class="ph">{name}</span> (<span class="ph">{email}</span>)"</span></div>
+        <p class="sub" style="margin-top:12px">Snippets are plain JSON, so packs are easy to share: export any set as a <code>.textr-pack</code> file, and importing one never overwrites silently — you choose skip, rename, or overwrite for each conflict.</p>
+      </section>
+
+      <!-- ================= PLACEHOLDERS ================= -->
+      <section id="placeholders">
+        <h2>Placeholders do the filling-in</h2>
+        <p class="sub">Put a placeholder in an expansion and Textr substitutes it live. Anything it doesn't recognize becomes a <b>custom setting</b> you define once — and if a value is missing when you expand, Textr asks for it on the spot instead of inserting a blank.</p>
+        <div class="rows">
+          <div class="row"><div class="k mono">{name} · {email}</div><div class="v">From your profile in Settings.</div></div>
+          <div class="row"><div class="k mono">{date} · {time}</div><div class="v">Today's date and the current time, in the formats you configure (e.g. <code>%d/%m/%Y</code> for day-first).</div></div>
+          <div class="row"><div class="k mono">{iso} · {week}</div><div class="v">ISO-format date and the current week number.</div></div>
+          <div class="row"><div class="k mono">{date+7} · {time-2}</div><div class="v"><b>Relative dates</b> — shift any date/time placeholder by days (or hours for <code>{time}</code>): <code>{date+7}</code>, <code>{iso+1}</code>, <code>{week+1}</code>.</div></div>
+          <div class="row"><div class="k mono">{clipboard}</div><div class="v">Whatever is currently on your clipboard.</div></div>
+          <div class="row"><div class="k mono">{cursor}</div><div class="v">Leaves the caret <b>in the middle</b> of the expansion instead of at the end — e.g. <code>function f() { {cursor} }</code>.</div></div>
+          <div class="row"><div class="k mono">{company} · {role} · …</div><div class="v"><b>Your own placeholders.</b> Textr scans your snippets for <code>{…}</code> names and adds missing ones to Settings → Custom settings automatically.</div></div>
+        </div>
+
+        <h3 style="margin-top:26px">Try it: one snippet, your values</h3>
+        <p class="sub">This is the real <code>;job-cold</code> snippet from the Job Seeker pack. Every placeholder in it is a field below — <code>{name}</code> comes from your profile, the rest are custom settings or per-message values. Change any of them and watch the expansion update, the same substitution Textr makes when you type the trigger.</p>
+        <div class="lab">
+          <div class="lab-grid">
+            <div><label for="inFirst">first_name</label><input id="inFirst" type="text" value="Sam" /></div>
+            <div><label for="inName">name (your profile)</label><input id="inName" type="text" value="Alex Rivera" /></div>
+            <div><label for="inTitle">current_title</label><input id="inTitle" type="text" value="backend developer" /></div>
+            <div><label for="inSkill">skill_area</label><input id="inSkill" type="text" value="Python APIs" /></div>
+            <div><label for="inRole">role</label><input id="inRole" type="text" value="Backend Engineer" /></div>
+            <div><label for="inCompany">company</label><input id="inCompany" type="text" value="Northwind" /></div>
+            <div><label for="inTeam">team</label><input id="inTeam" type="text" value="Platform" /></div>
+          </div>
+          <div class="lab-out" id="labOut"></div>
+        </div>
+      </section>
+
+      <!-- ================= SHORTCUTS ================= -->
+      <section id="shortcuts">
+        <h2>Keyboard shortcuts</h2>
+        <p class="sub">The three global ones work from any application. The rest apply inside the manager window.</p>
+        <div class="rows">
+          <div class="row"><div class="k"><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd></div><div class="v"><b>Global</b> — pause / resume the daemon</div></div>
+          <div class="row"><div class="k"><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Space</kbd></div><div class="v"><b>Global</b> — bring the manager window to the front</div></div>
+          <div class="row"><div class="k"><kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Space</kbd></div><div class="v"><b>Global</b> — open the quick-insert picker (X11; on Wayland use the manager button or tray menu)</div></div>
+          <div class="row"><div class="k"><kbd>Ctrl</kbd>+<kbd>N</kbd></div><div class="v">Add a snippet</div></div>
+          <div class="row"><div class="k"><kbd>F2</kbd> / <kbd>Enter</kbd></div><div class="v">Edit the selected snippet</div></div>
+          <div class="row"><div class="k"><kbd>Del</kbd></div><div class="v">Delete the selected snippet (to Trash — restorable)</div></div>
+          <div class="row"><div class="k"><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>V</kbd></div><div class="v">The paste shortcut Textr sends in clipboard mode — configurable in Settings → Paste shortcut (<kbd>Cmd</kbd>+<kbd>V</kbd> on fresh macOS installs)</div></div>
+        </div>
+      </section>
+
+      <!-- ================= FEATURES ================= -->
+      <section id="features">
+        <h2>Features</h2>
+        <p class="sub">Built for people who type the same things all day — recruiters, support, developers, job seekers — and want it handled locally, not by a cloud service.</p>
+        <div class="feat-grid">
+          <div class="feat">
+            <h3>Expansion engine</h3>
+            <ul>
+              <li><b>Works everywhere</b>A background keyboard daemon catches triggers in any application, on X11 and native Wayland alike.</li>
+              <li><b>Word-boundary matching</b>Triggers fire only after whitespace or punctuation — never mid-word.</li>
+              <li><b>Prefix disambiguation</b>Overlapping triggers resolve on your next keystroke; the longer one wins.</li>
+              <li><b>Two insertion modes</b>Fast clipboard paste, or Human Typing for apps that reject pastes.</li>
+              <li><b>Crash resilience</b>If the keyboard listener hits an internal error, it restarts itself instead of silently dying.</li>
+            </ul>
+          </div>
+          <div class="feat">
+            <h3>Snippet manager</h3>
+            <ul>
+              <li><b>Grouped your way</b>Group by category (with nested folders like <code>python/web</code>), by type, or by tag — plus an optional second grouping level.</li>
+              <li><b>Live search &amp; sorting</b>Filter triggers, tags, and expansion text as you type; sort by name, recently used, or most used.</li>
+              <li><b>Tags &amp; usage tracking</b>Multiple tags per snippet, and the daemon records how often and when each one expands.</li>
+              <li><b>Enable / disable</b>Switch a snippet off without deleting it — dimmed in the list, never expands.</li>
+              <li><b>8 themes</b><span class="theme-dots"><span>Dark</span><span>Light</span><span>Mocha</span><span>Nord</span><span>Dracula</span><span>Gruvbox Dark</span><span>High Contrast</span><span>Sepia</span></span></li>
+            </ul>
+          </div>
+          <div class="feat">
+            <h3>Power features</h3>
+            <ul>
+              <li><b>Quick-insert picker</b>Fuzzy-search and insert any snippet without typing its trigger.</li>
+              <li><b>Prompt-on-expand</b>Missing placeholder value? Textr asks at expansion time, with an option to save it as a setting.</li>
+              <li><b>Pack export / import</b>Share sets of snippets as <code>.textr-pack</code> files, with explicit conflict handling.</li>
+              <li><b>Safe import</b>Importing JSON warns you about every trigger it would overwrite before applying.</li>
+              <li><b>Cleanup tools</b>Find never-used snippets and duplicate expansions, then disable or trash them in bulk.</li>
+              <li><b>Backups + Trash</b>Automatic backups of snippets and config (last 10 each); deletes are restorable.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= PACKS ================= -->
+      <section id="packs">
+        <h2>Snippet packs</h2>
+        <p class="sub">Ready-made snippet libraries for specific jobs. Each pack holds 30 variable snippets built around placeholders — import one, fill in your custom settings once, and the whole pack is personalized.</p>
+        <div class="stat-row">
+          <div class="stat"><div class="n">60</div><div class="l">packs in the library</div></div>
+          <div class="stat"><div class="n">30</div><div class="l">snippets per pack</div></div>
+          <div class="stat"><div class="n">1,800</div><div class="l">snippets total, no duplicates</div></div>
+        </div>
+        <ul class="pack-tags">
+          <li><b>Recruiter Outreach</b></li>
+          <li><b>Job Seeker</b></li>
+          <li><b>Python Developer</b></li>
+          <li>Customer Support</li>
+          <li>Sales Outreach</li>
+          <li>Real Estate</li>
+          <li>Teacher</li>
+          <li>Nurse</li>
+          <li>Lawyer</li>
+          <li>JavaScript Developer</li>
+          <li>DevOps</li>
+          <li>Data Analyst</li>
+          <li>Content Writer</li>
+          <li>Freelancer</li>
+          <li>QA Engineer</li>
+          <li>…and 45 more roles</li>
+        </ul>
+        <p class="sub">The Recruiter Outreach, Job Seeker, and Python Developer packs are the first three prepared for sale at $15 each; the rest of the library is being rolled out. Every Textr bundle also includes a starter pack to get you going.</p>
+      </section>
+
+      <!-- ================= GET IT ================= -->
+      <section id="get">
+        <h2>Get Textr</h2>
+        <p class="sub">Three ways in, depending on how much setup you want. Current release: <b>v0.3.0</b> (November 4, 2026). Running from source needs Python 3.9+; the binaries bundle everything.</p>
+        <div class="routes">
+          <div class="route featured">
+            <h3>Ready-to-run bundle</h3>
+            <div class="price">$15</div>
+            <div class="per">one-time · Gumroad</div>
+            <p>The easy path: all three platform binaries plus the snippet starter pack, no GitHub and no setup fiddling.</p>
+            <ul>
+              <li>Linux, Windows &amp; macOS binaries</li>
+              <li>Starter snippet pack included</li>
+              <li>Download and run — that's it</li>
+            </ul>
+            <a class="btn primary" href="https://alvaroluce.gumroad.com/l/textr">Buy on Gumroad</a>
+          </div>
+          <div class="route">
+            <h3>Free binaries</h3>
+            <div class="price">$0</div>
+            <div class="per">GitHub Releases</div>
+            <p>The same app, straight from the releases page. Textr is open source under MIT — the paid bundle sells convenience, not the code.</p>
+            <ul>
+              <li><code>textr</code> for Linux — <code>chmod +x</code> and run</li>
+              <li><code>Textr.exe</code> for Windows 10+</li>
+              <li><code>Textr-macos.zip</code> for macOS 11+</li>
+            </ul>
+            <a class="btn" href="https://github.com/Landaluce/Textr/releases">Download a release</a>
+          </div>
+          <div class="route">
+            <h3>From source</h3>
+            <div class="price">MIT</div>
+            <div class="per">GitHub · Python 3.9+</div>
+            <p>Clone it, read it, change it. Installs the <code>textr</code> command; the test suite runs headless, so it works in CI too.</p>
+            <ul>
+              <li><code>python3 -m pip install .</code></li>
+              <li>or <code>bash run.sh</code> from the source tree</li>
+              <li><code>python3 -m diag</code> for an environment report</li>
+            </ul>
+            <a class="btn" href="https://github.com/Landaluce/Textr">View the source</a>
+          </div>
+        </div>
+
+        <div class="notes">
+          <div class="note">
+            <h3>Windows note</h3>
+            <p>No installation or special permissions — just run <b>Textr.exe</b>. On first launch SmartScreen may warn about an unrecognized app (the binary isn't code-signed): click <b>More info → Run anyway</b>.</p>
+          </div>
+          <div class="note">
+            <h3>macOS notes</h3>
+            <p>The app isn't notarized, so right-click <b>Textr.app → Open</b> the first time. Then grant <b>System Settings → Privacy &amp; Security → Accessibility</b> — without it macOS silently blocks global key capture and no triggers will fire.</p>
+          </div>
+          <div class="note">
+            <h3>Wayland notes (Linux)</h3>
+            <p>Capture uses <code>evdev</code>, so your user needs the <code>input</code> group; typing output goes through the <code>ydotool</code> daemon. Set your keyboard layout (<code>us</code>, <code>uk</code>, <code>de</code>, <code>fr</code>, <code>es</code>) in Settings. Run <code>python3 -m diag</code> if anything's off.</p>
+          </div>
+        </div>
+
+        <div class="note" style="margin-top:14px">
+          <h3>Coming next: Textr for Teams</h3>
+          <p>A shared-snippet edition for small teams is in the works — planned at <b>$6/seat</b>, currently in early validation. The single-user app above is the finished product today.</p>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="wrap">
+        <span>Textr — built by Alvaro de Landaluce · Oak Park, Illinois</span>
+        <span><a href="https://github.com/Landaluce/Textr">GitHub</a> · <a href="https://github.com/Landaluce/Textr/releases">Releases</a> · <a href="https://alvaroluce.gumroad.com/l/textr">Gumroad</a> · MIT License</span>
+      </div>
+    </footer>
+
+    <script>
+      (function () {
+        var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+        /* ---------- Expansion demo ---------- */
+        var body = document.getElementById("demoBody");
+        var note = document.getElementById("demoNote");
+        var buttons = Array.prototype.slice.call(document.querySelectorAll("[data-demo]"));
+        var timers = [];
+
+        function later(fn, ms) { timers.push(window.setTimeout(fn, ms)); }
+        function clearTimers() { timers.forEach(window.clearTimeout); timers = []; }
+        function esc(s) {
+          return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+        }
+        function render(typed, expansionHtml, showCaret) {
+          var html = esc(typed);
+          if (expansionHtml) html += expansionHtml;
+          if (showCaret) html += '<span class="caret" aria-hidden="true"></span>';
+          body.innerHTML = html;
+        }
+
+        function nowStamp() {
+          var d = new Date();
+          var days = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+          var months = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+          var hh = d.getHours(), mm = ("0" + d.getMinutes()).slice(-2);
+          var ampm = hh >= 12 ? "PM" : "AM"; hh = hh % 12 || 12;
+          return days[d.getDay()] + ", " + months[d.getMonth()] + " " + d.getDate() + ", " + d.getFullYear() + " · " + hh + ":" + mm + " " + ampm;
+        }
+
+        var demos = {
+          sig: {
+            trigger: "sig",
+            expansion: "Best, Alex Rivera (alex@example.com)",
+            note: "<b>variable</b> — the snippet from the JSON below, with {name} and {email} filled from the profile. (Sample values.)"
+          },
+          date: {
+            trigger: ":dt",
+            expansionFn: nowStamp,
+            note: "<b>command</b> — the <i>datetime</i> action inserts the current date and time, using your real clock."
+          },
+          job: {
+            trigger: ";job-apply",
+            expansion: "Hi Sam,\n\nI'm applying for the Backend Engineer position at Northwind (req 4815). I'm a Senior Backend Developer with 6 years in Python and API design, most recently at a fintech startup…",
+            note: "<b>variable</b> — the real Job Seeker pack snippet, with {first_name}, {role}, {company} and friends filled in."
+          },
+          func: {
+            trigger: "pyfunc",
+            expansion: "def process(items):\n    results = []\n    for item in items:\n        \n    return results",
+            caretAt: "def process(items):\n    results = []\n    for item in items:\n        ".length,
+            note: "<b>template</b> — the Python version of the snippet, with {cursor} leaving the caret in the loop body."
+          },
+          pause: {
+            trigger: ":pause",
+            expansion: null,
+            note: "<b>command</b> — no text inserted. The <i>toggle_pause</i> action pauses expansion until you resume with Ctrl+Shift+P."
+          }
+        };
+
+        function play(key) {
+          clearTimers();
+          buttons.forEach(function (b) { b.classList.toggle("active", b.getAttribute("data-demo") === key); });
+          var d = demos[key];
+          var expansion = d.expansionFn ? d.expansionFn() : d.expansion;
+          note.innerHTML = d.note;
+          if (reduceMotion) {
+            if (expansion === null) { render("", null, true); }
+            else if (typeof d.caretAt === "number") {
+              render(expansion.slice(0, d.caretAt), null, true);
+              body.innerHTML += esc(expansion.slice(d.caretAt));
+            } else { render(expansion, null, true); }
+            return;
+          }
+          var typed = "";
+          render("", null, true);
+          d.trigger.split("").forEach(function (ch, i) {
+            later(function () { typed += ch; render(typed, null, true); }, 130 * (i + 1));
+          });
+          var t0 = 130 * d.trigger.length + 420;
+          if (expansion === null) {
+            later(function () { render("", null, true); }, t0);
+            return;
+          }
+          /* expansion types in fast, in chunks */
+          var chunk = 3, steps = Math.ceil(expansion.length / chunk);
+          for (var s = 0; s <= steps; s++) {
+            (function (s) {
+              later(function () {
+                var upto = expansion.slice(0, s * chunk);
+                if (typeof d.caretAt === "number" && upto.length >= d.caretAt) {
+                  render(upto.slice(0, d.caretAt), null, true);
+                  body.innerHTML += esc(upto.slice(d.caretAt));
+                } else {
+                  render(upto, null, true);
+                }
+              }, t0 + 26 * s);
+            })(s);
+          }
+        }
+
+        buttons.forEach(function (b) {
+          b.addEventListener("click", function () { play(b.getAttribute("data-demo")); });
+        });
+        play("sig");
+
+        /* ---------- Copy snippet JSON ---------- */
+        var snippetText = '{\n  "trigger": "sig",\n  "type": "variable",\n  "category": "personal",\n  "tags": ["personal", "work"],\n  "value": "Best, {name} ({email})"\n}';
+        var copyBtn = document.getElementById("copySnippet");
+        copyBtn.addEventListener("click", function () {
+          function done() {
+            copyBtn.textContent = "Copied";
+            window.setTimeout(function () { copyBtn.textContent = "Copy JSON"; }, 1800);
+          }
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(snippetText).then(done, function () { fallback(); });
+          } else { fallback(); }
+          function fallback() {
+            var ta = document.createElement("textarea");
+            ta.value = snippetText;
+            ta.style.position = "fixed"; ta.style.opacity = "0";
+            document.body.appendChild(ta); ta.select();
+            try { document.execCommand("copy"); done(); } catch (e) { copyBtn.textContent = "Copy failed"; }
+            document.body.removeChild(ta);
+          }
+        });
+
+        /* ---------- Placeholder lab ---------- */
+        var labTemplate = "Hi {first_name}, I'm {name}, a {current_title} with experience in {skill_area}. I saw the {role} opening at {company} and your work on the {team} team caught my eye.";
+        var inputs = {
+          first_name: document.getElementById("inFirst"),
+          name: document.getElementById("inName"),
+          current_title: document.getElementById("inTitle"),
+          skill_area: document.getElementById("inSkill"),
+          role: document.getElementById("inRole"),
+          company: document.getElementById("inCompany"),
+          team: document.getElementById("inTeam")
+        };
+        var labOut = document.getElementById("labOut");
+        function renderLab() {
+          var out = labTemplate;
+          Object.keys(inputs).forEach(function (k) {
+            var v = inputs[k].value.trim();
+            out = out.split("{" + k + "}").join(v === "" ? "{" + k + "}" : v);
+          });
+          labOut.innerHTML = esc(out).replace(/\{[a-z_]+\}/g, function (m) {
+            return '<span class="ph">' + m + "</span>";
+          });
+        }
+        Object.keys(inputs).forEach(function (k) {
+          inputs[k].addEventListener("input", renderLab);
+        });
+        renderLab();
+      })();
+    </script>
+  </body>
+</html>
